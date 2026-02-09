@@ -1,0 +1,67 @@
+# Minimal Gems Policy
+
+## Golden Rule
+
+**Do NOT add gems unless there is no reasonable alternative using Rails built-ins or plain Ruby.**
+
+Before suggesting a gem, you MUST:
+1. Check if Rails 8.1 already provides the feature
+2. Check if Ruby 4.0 stdlib covers it
+3. Check if a plain Ruby class/module can do it
+4. Only then consider a gem - and justify why
+
+## Prefer Built-In Over Gems
+
+| Need | DO NOT Use | USE Instead |
+|------|-----------|-------------|
+| Authentication | Devise, Sorcery | `has_secure_password` + custom controllers |
+| Authorization | Pundit, CanCanCan | Plain Ruby policy objects in `app/policies/` |
+| Pagination | Kaminari, Pagy | Custom concern with `limit/offset` or Pagy (only if truly needed) |
+| Search | Ransack | Custom scopes + `WHERE ILIKE` |
+| File uploads | CarrierWave, Shrine | Active Storage (built-in) |
+| Background jobs | Sidekiq | Solid Queue (Rails 8 default) |
+| Caching | Redis (for cache) | Solid Cache (Rails 8 default) |
+| WebSockets | AnyCable | Solid Cable (Rails 8 default) |
+| HTTP client | Faraday, HTTParty | `Net::HTTP` or `URI.open` (stdlib) |
+| JSON serialization | ActiveModelSerializers | Jbuilder (already in Gemfile) |
+| Soft deletes | Paranoia, Discard | `deleted_at` column + custom scope |
+| State machine | AASM, Statesman | Plain Ruby with enums + methods |
+| Form objects | Reform | Plain Ruby class with ActiveModel |
+| Decorators | Draper | Plain Ruby presenter in `app/presenters/` |
+| Admin panel | ActiveAdmin, Administrate | Custom admin namespace controllers |
+| Scheduled tasks | Whenever | `recurring.yml` (Rails 8 Solid Queue) |
+| Environment vars | Figaro | `dotenv` (already standard) or Rails credentials |
+| Testing factories | FactoryBot | Rails fixtures or minimal factory methods |
+
+## Allowed Gems (already in Gemfile)
+
+These are approved and should not be removed:
+- `rails` - Framework
+- `pg` - PostgreSQL adapter
+- `puma` - Web server
+- `propshaft` - Asset pipeline
+- `importmap-rails` - JS module loading
+- `turbo-rails` - Hotwire Turbo
+- `stimulus-rails` - Hotwire Stimulus
+- `tailwindcss-rails` - Tailwind CSS
+- `jbuilder` - JSON views
+- `solid_cache`, `solid_queue`, `solid_cable` - Rails 8 defaults
+- `bootsnap` - Boot performance
+- `kamal` - Deployment
+- `thruster` - HTTP acceleration
+- `image_processing` - Active Storage variants
+- `debug` - Debugger (dev/test)
+- `bundler-audit` - Security audit (dev/test)
+- `brakeman` - Security scanner (dev/test)
+- `rubocop-rails-omakase` - Linting (dev/test)
+- `web-console` - Dev console (dev)
+- `capybara`, `selenium-webdriver` - System tests (test)
+
+## When a Gem IS Acceptable
+
+A gem may be added if:
+1. It provides complex functionality that would take 500+ lines to reimplement
+2. It handles security-critical operations (e.g., encryption, OAuth)
+3. It wraps an external API (e.g., Stripe, AWS SDK)
+4. It has active maintenance, good test coverage, and wide adoption
+5. You document WHY in `docs/decisions/` with an ADR (Architecture Decision Record)

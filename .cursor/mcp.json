@@ -1,0 +1,15 @@
+{
+  "mcpServers": {
+    "railsMcpServer": {
+      "command": "/home/anas/.rvm/rubies/ruby-4.0.1/bin/ruby",
+      "args": [
+        "/home/anas/.rvm/gems/ruby-4.0.1/bin/rails-mcp-server"
+      ],
+      "env": {
+        "RAILS_MCP_PROJECT_PATH": "/home/anas/fursa",
+        "GEM_HOME": "/home/anas/.rvm/gems/ruby-4.0.1",
+        "GEM_PATH": "/home/anas/.rvm/gems/ruby-4.0.1:/home/anas/.rvm/rubies/ruby-4.0.1/lib/ruby/gems/4.0.0"
+      }
+    }
+  }
+}

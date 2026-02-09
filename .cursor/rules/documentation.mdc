@@ -1,0 +1,47 @@
+# Documentation Rules
+
+## docs/ Directory
+
+All project documentation lives in `docs/`. This directory MUST be kept up to date.
+
+```
+docs/
+├── decisions/           # Architecture Decision Records
+│   └── 001-example.md   # ADR template
+├── api/                 # API documentation (if applicable)
+└── guides/              # Developer guides, onboarding
+```
+
+## When to Write Documentation
+
+1. **Adding a new gem** -> Write an ADR in `docs/decisions/` explaining WHY
+2. **Complex business logic** -> Document in `docs/guides/`
+3. **Non-obvious code** -> Inline comments explaining WHY (not what)
+4. **API endpoints** -> Document in `docs/api/`
+5. **Setup/deployment changes** -> Update README.md
+
+## ADR Format (Architecture Decision Records)
+
+```markdown
+# ADR-NNN: Title
+
+## Status
+Accepted | Deprecated | Superseded
+
+## Context
+What is the problem or situation?
+
+## Decision
+What did we decide?
+
+## Consequences
+What are the trade-offs?
+```
+
+## Code Comments
+
+- Comment WHY, never WHAT (the code shows what)
+- Use `# TODO:` for planned improvements
+- Use `# FIXME:` for known bugs
+- Use `# NOTE:` for important context
+- Do NOT leave commented-out code - delete it (git has history)

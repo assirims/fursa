@@ -1,0 +1,65 @@
+# Ruby & Rails Code Conventions
+
+## Ruby Style (Ruby 4.0.1)
+
+- Use Ruby 4.0 features: pattern matching (`case/in`), `it` block parameter, numbered block params where readable
+- Prefer `frozen_string_literal: true` at top of every `.rb` file
+- Use keyword arguments for methods with 2+ parameters
+- Prefer `then` over `do/end` for single-line blocks
+- Use guard clauses (`return early`) over nested conditionals
+- Prefer `&.` (safe navigation) over `try`
+- Use `in?` over `include?` for readability where appropriate
+- Max method length: ~10 lines. Extract if longer
+- Max class length: ~100 lines. Split into concerns or service objects if longer
+
+## Rails Conventions (Rails 8.1.2)
+
+### Controllers
+- Keep controllers thin: only params, auth, and response logic
+- Use `before_action` for shared logic (authentication, loading resources)
+- One instance variable per action when possible
+- Use strong parameters (`params.require(:model).permit(...)`)
+- RESTful actions only: `index`, `show`, `new`, `create`, `edit`, `update`, `destroy`
+- If an action doesn't fit REST, create a new controller (e.g., `PasswordResetsController` not `UsersController#reset_password`)
+
+### Models
+- Fat models are OK, but prefer concerns for shared behavior
+- Use `has_secure_password` for authentication (Rails built-in, no Devise)
+- Validations in models, not in controllers
+- Use scopes for common queries: `scope :active, -> { where(active: true) }`
+- Use enums with prefix: `enum :status, { draft: 0, published: 1 }, prefix: true`
+- Always add database-level constraints alongside model validations
+
+### Migrations
+- Always add indexes for foreign keys and commonly queried columns
+- Use `null: false` and `default:` values where appropriate
+- Add `references` with `foreign_key: true` for associations
+- Never modify existing migrations after they've been run - create new ones
+
+### Routes
+- RESTful resources only: `resources :products`
+- Use `namespace` for admin/api sections
+- Use `scope` for URL prefixes without module nesting
+- Keep routes file clean and organized by domain
+
+### Views
+- Use partials for reusable components: `_card.html.erb`, `_form.html.erb`
+- Use `turbo_frame_tag` for partial page updates
+- Use `turbo_stream` for real-time updates
+- Prefer helpers for view logic, not models
+
+## Naming Conventions
+
+| What | Convention | Example |
+|------|-----------|---------|
+| Model | Singular, PascalCase | `Product`, `OrderItem` |
+| Controller | Plural, PascalCase | `ProductsController` |
+| Table | Plural, snake_case | `products`, `order_items` |
+| Migration | Descriptive verb | `AddStatusToProducts` |
+| Route | Plural, snake_case | `/products`, `/order_items` |
+| View directory | Plural, snake_case | `app/views/products/` |
+| Partial | Prefixed with `_` | `_form.html.erb` |
+| Service | VerbNoun | `CreateOrder`, `ProcessPayment` |
+| Concern | Adjective/able | `Searchable`, `Taggable` |
+| Job | VerbNounJob | `SendEmailJob` |
+| Mailer | NounMailer | `OrderMailer` |

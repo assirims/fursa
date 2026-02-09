@@ -1,0 +1,136 @@
+# Project Structure (Gumroad-inspired)
+
+## Directory Layout
+
+```
+fursa/
+├── app/
+│   ├── assets/              # Static assets (images, Tailwind entry)
+│   ├── channels/            # Action Cable channels
+│   ├── controllers/
+│   │   ├── concerns/        # Shared controller logic (Authentication, etc.)
+│   │   ├── api/             # API-only controllers (if needed)
+│   │   └── admin/           # Admin namespace controllers
+│   ├── helpers/             # View helpers
+│   ├── javascript/
+│   │   ├── application.js   # Importmap entry point
+│   │   └── controllers/     # Stimulus controllers
+│   ├── jobs/                # Solid Queue background jobs
+│   ├── mailers/             # Action Mailer classes
+│   ├── models/
+│   │   └── concerns/        # Shared model logic (Searchable, etc.)
+│   ├── policies/            # Authorization policy objects (plain Ruby)
+│   ├── presenters/          # View presenters (plain Ruby)
+│   ├── services/            # Business logic service objects
+│   ├── validators/          # Custom ActiveModel validators
+│   └── views/
+│       ├── layouts/         # Application layouts
+│       ├── shared/          # Shared partials (_navbar, _footer, _flash)
+│       └── [resource]/      # Resource-specific views
+├── config/
+│   ├── environments/        # Per-environment config
+│   ├── initializers/        # App initializers
+│   ├── locales/             # I18n translations
+│   ├── routes.rb            # Route definitions
+│   └── importmap.rb         # JS import pins
+├── db/
+│   ├── migrate/             # Database migrations
+│   ├── seeds.rb             # Seed data
+│   └── schema.rb            # Auto-generated schema
+├── docs/                    # Project documentation
+│   ├── decisions/           # Architecture Decision Records (ADRs)
+│   ├── api/                 # API documentation (if applicable)
+│   └── guides/              # Developer guides
+├── lib/
+│   └── tasks/               # Custom Rake tasks
+├── test/                    # Minitest test suite
+│   ├── controllers/
+│   ├── fixtures/
+│   ├── helpers/
+│   ├── integration/
+│   ├── mailers/
+│   ├── models/
+│   ├── services/            # Service object tests
+│   ├── system/              # System tests (Capybara)
+│   └── test_helper.rb
+└── .env                     # Environment variables (not committed)
+```
+
+## Key Patterns
+
+### Service Objects (`app/services/`)
+For complex business logic that doesn't belong in models or controllers.
+
+```ruby
+# app/services/create_order.rb
+class CreateOrder
+  def initialize(user:, cart:)
+    @user = user
+    @cart = cart
+  end
+
+  def call
+    # business logic here
+  end
+end
+
+# Usage: CreateOrder.new(user: current_user, cart: @cart).call
+```
+
+### Policy Objects (`app/policies/`)
+For authorization logic (plain Ruby, no gems).
+
+```ruby
+# app/policies/product_policy.rb
+class ProductPolicy
+  def initialize(user, product)
+    @user = user
+    @product = product
+  end
+
+  def edit?
+    @product.user == @user
+  end
+end
+```
+
+### Presenters (`app/presenters/`)
+For complex view logic that doesn't belong in helpers.
+
+```ruby
+# app/presenters/product_presenter.rb
+class ProductPresenter
+  def initialize(product)
+    @product = product
+  end
+
+  def formatted_price
+    "$#{'%.2f' % @product.price}"
+  end
+end
+```
+
+### Validators (`app/validators/`)
+For reusable custom validation logic.
+
+```ruby
+# app/validators/url_validator.rb
+class UrlValidator < ActiveModel::EachValidator
+  def validate_each(record, attribute, value)
+    unless URI.parse(value).is_a?(URI::HTTP)
+      record.errors.add(attribute, "is not a valid URL")
+    end
+  rescue URI::InvalidURIError
+    record.errors.add(attribute, "is not a valid URL")
+  end
+end
+```
+
+## File Organization Rules
+
+1. One class per file
+2. File name matches class name in snake_case
+3. Namespace directories match module nesting
+4. Keep `app/models/concerns/` for model mixins
+5. Keep `app/controllers/concerns/` for controller mixins
+6. Test files mirror app structure: `app/services/create_order.rb` -> `test/services/create_order_test.rb`

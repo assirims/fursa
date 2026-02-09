@@ -1,0 +1,93 @@
+# Hotwire & Frontend Rules
+
+## Hotwire Architecture
+
+### Turbo Drive (default, zero-config)
+- All navigation is automatically handled by Turbo Drive
+- Do NOT disable Turbo Drive unless you have a very specific reason
+- Use `data-turbo="false"` only on links that must do full-page reload (e.g., file downloads)
+
+### Turbo Frames
+- Wrap page sections that update independently in `turbo_frame_tag`
+- Use `src` attribute for lazy loading: `turbo_frame_tag "products", src: products_path`
+- Use `target: "_top"` to break out of a frame
+- Name frames descriptively: `turbo_frame_tag dom_id(product)`
+
+```erb
+<%= turbo_frame_tag dom_id(product) do %>
+  <%= render partial: "products/card", locals: { product: product } %>
+<% end %>
+```
+
+### Turbo Streams
+- Use for real-time updates (append, prepend, replace, remove, update)
+- Return Turbo Stream responses from controllers:
+
+```ruby
+respond_to do |format|
+  format.html { redirect_to products_path }
+  format.turbo_stream
+end
+```
+
+- Create `app/views/{resource}/create.turbo_stream.erb` templates
+- Broadcast from models for live updates:
+
+```ruby
+after_create_commit -> { broadcast_append_to "products" }
+```
+
+### Stimulus Controllers
+- Keep Stimulus controllers small and focused (one responsibility)
+- Name with kebab-case: `clipboard-controller.js`, `toggle-controller.js`
+- Use `data-controller`, `data-action`, `data-{controller}-target`
+- Prefer `values` API over `data-*` attributes for configuration
+- Use `connect()` for setup, `disconnect()` for cleanup
+
+```javascript
+// app/javascript/controllers/toggle_controller.js
+import { Controller } from "@hotwired/stimulus"
+
+export default class extends Controller {
+  static targets = ["content"]
+  static values = { open: { type: Boolean, default: false } }
+
+  toggle() {
+    this.openValue = !this.openValue
+  }
+
+  openValueChanged() {
+    this.contentTarget.classList.toggle("hidden", !this.openValue)
+  }
+}
+```
+
+## Tailwind CSS Rules
+
+- Use Tailwind utility classes exclusively. No custom CSS unless truly unavoidable
+- Group utilities logically: layout -> spacing -> sizing -> typography -> colors -> effects
+- Use Tailwind `@apply` in components ONLY if you repeat the same 5+ utilities 3+ times
+- Use responsive prefixes: `sm:`, `md:`, `lg:`, `xl:`
+- Use dark mode: `dark:` prefix
+- Prefer Tailwind built-in animations over custom ones
+- Extract repeated patterns into ERB partials, NOT CSS components
+
+```erb
+<!-- Good: Tailwind utilities in ERB -->
+<div class="flex items-center gap-4 p-6 bg-white rounded-lg shadow-sm">
+  <h2 class="text-xl font-semibold text-gray-900"><%= product.name %></h2>
+</div>
+```
+
+## Importmap Rules
+
+- Pin JS dependencies via importmap, NOT npm/yarn/bun
+- `./bin/importmap pin <package>` to add new packages
+- Keep `config/importmap.rb` clean and organized
+- Do NOT use Webpack, esbuild, or Vite unless there is an extreme need
+
+## No JavaScript Frameworks
+
+- Do NOT install React, Vue, Svelte, Angular, or any SPA framework
+- Hotwire (Turbo + Stimulus) handles all interactivity
+- If you think you need a JS framework, you probably need a better Turbo Frame/Stream design

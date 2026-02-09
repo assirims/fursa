@@ -1,0 +1,76 @@
+# Testing & Code Quality
+
+## Testing Framework
+
+- Use **Minitest** (Rails default). Do NOT add RSpec unless explicitly requested.
+- Use Rails fixtures for test data (not FactoryBot)
+- Write tests for ALL models, services, and controllers
+- System tests with Capybara for critical user flows
+
+## Test Organization
+
+```
+test/
+├── controllers/          # Controller tests (request-level)
+├── fixtures/             # YAML fixtures
+│   └── files/            # File fixtures for uploads
+├── helpers/              # Helper method tests
+├── integration/          # Integration tests
+├── mailers/              # Mailer tests
+├── models/               # Model unit tests
+├── services/             # Service object tests
+├── system/               # Full browser tests (Capybara)
+└── test_helper.rb        # Test configuration
+```
+
+## Test Patterns
+
+```ruby
+# Model test
+class ProductTest < ActiveSupport::TestCase
+  test "validates presence of name" do
+    product = Product.new(name: nil)
+    assert_not product.valid?
+    assert_includes product.errors[:name], "can't be blank"
+  end
+end
+
+# Controller test
+class ProductsControllerTest < ActionDispatch::IntegrationTest
+  test "should get index" do
+    get products_url
+    assert_response :success
+  end
+end
+
+# Service test
+class CreateOrderTest < ActiveSupport::TestCase
+  test "creates order with line items" do
+    result = CreateOrder.new(user: users(:one), cart: carts(:full)).call
+    assert result.persisted?
+  end
+end
+```
+
+## Code Quality
+
+### RuboCop
+- Follow Rails Omakase style (already configured in `.rubocop.yml`)
+- Run `bin/rubocop` before committing
+- Run `bin/rubocop -a` for auto-fixes
+
+### Security
+- Run `bin/brakeman` for static security analysis
+- Run `bin/bundler-audit` for gem vulnerability checks
+- Never store secrets in code - use Rails credentials or `.env`
+- Always use strong parameters in controllers
+- Always use parameterized queries (never string interpolation in SQL)
+
+### Performance Checklist
+- [ ] Use `includes` / `eager_load` to prevent N+1 queries
+- [ ] Add database indexes for foreign keys and search columns
+- [ ] Use `select` to load only needed columns for large queries
+- [ ] Use `find_each` for batch processing large datasets
+- [ ] Cache expensive computations with `Rails.cache.fetch`
+- [ ] Use Turbo Frames for partial page updates instead of full reloads
+- [ ] Use `counter_cache` for association counts

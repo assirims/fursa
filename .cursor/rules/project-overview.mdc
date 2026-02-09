@@ -1,0 +1,31 @@
+# Fursa - Project Overview & Stack
+
+## Tech Stack (locked versions)
+
+| Layer | Technology | Version |
+|-------|-----------|---------|
+| Language | Ruby | 4.0.1 |
+| Framework | Rails | 8.1.2 |
+| Database | PostgreSQL | latest |
+| Frontend CSS | Tailwind CSS | v4 (via tailwindcss-rails) |
+| Frontend JS | Hotwire (Turbo + Stimulus) | latest |
+| Asset Pipeline | Propshaft + Importmap | Rails defaults |
+| Background Jobs | Solid Queue | Rails 8 default |
+| Caching | Solid Cache | Rails 8 default |
+| WebSockets | Solid Cable | Rails 8 default |
+| Web Server | Puma + Thruster | latest |
+| Deployment | Kamal | latest |
+| Linting | RuboCop (Rails Omakase) | latest |
+
+## Core Principles
+
+1. **Minimal gems** - Do NOT add new gems unless absolutely necessary. Prefer Rails built-in features, Ruby stdlib, and plain Ruby objects first. Every gem is a dependency risk.
+2. **Hotwire-first** - Use Turbo Frames, Turbo Streams, and Stimulus for all interactivity. No React, Vue, or other JS frameworks.
+3. **Tailwind-only** - All styling via Tailwind CSS utility classes. No custom CSS files unless truly unavoidable.
+4. **Clean code** - Small methods, clear naming, single responsibility. Code should read like prose.
+5. **Performance** - N+1 prevention, proper indexing, eager loading, caching where appropriate.
+6. **Convention over configuration** - Follow Rails conventions. Don't fight the framework.
+
+## Reference Architecture
+
+This project follows conventions inspired by [Gumroad](https://github.com/antiwork/gumroad) for structure and patterns.

@@ -1,0 +1,115 @@
+<%# Landing page inspired by Beacons design %>
+<div class="min-h-screen bg-white relative overflow-hidden">
+  <%# Background gradient %>
+  <div class="absolute inset-0 overflow-hidden pointer-events-none">
+    <div class="absolute top-0 left-0 w-96 h-96 bg-blue-200/30 rounded-full blur-3xl"></div>
+    <div class="absolute top-0 right-0 w-96 h-96 bg-pink-200/30 rounded-full blur-3xl"></div>
+  </div>
+
+  <%# Header/Navigation %>
+  <header class="relative z-10">
+    <nav class="max-w-7xl mx-auto px-6 py-6">
+      <div class="bg-white/80 backdrop-blur-sm rounded-2xl shadow-sm border border-gray-100 px-6 py-4">
+        <div class="flex items-center justify-between">
+          <%# Logo %>
+          <div class="flex items-center gap-3">
+            <div class="grid grid-cols-2 gap-1">
+              <% 8.times do %>
+                <div class="w-2 h-2 bg-gray-900 rounded-full"></div>
+              <% end %>
+            </div>
+            <span class="text-xl font-bold text-gray-900">Beacons</span>
+          </div>
+
+          <%# Navigation Links %>
+          <div class="hidden md:flex items-center gap-8">
+            <a href="#" class="text-gray-700 hover:text-gray-900 font-medium transition-colors">For Creators</a>
+            <a href="#" class="text-gray-700 hover:text-gray-900 font-medium transition-colors">For Managers</a>
+            <a href="#" class="text-gray-700 hover:text-gray-900 font-medium transition-colors">For Brands</a>
+            <a href="#" class="text-gray-700 hover:text-gray-900 font-medium transition-colors">Pricing</a>
+          </div>
+
+          <%# Action Buttons %>
+          <div class="flex items-center gap-4">
+            <%= link_to "Login", sign_in_path, class: "px-5 py-2 text-gray-700 font-medium border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors" %>
+            <%= link_to "Start for free", sign_up_path, class: "px-5 py-2 bg-blue-600 text-white font-medium rounded-lg hover:bg-blue-700 transition-colors" %>
+          </div>
+        </div>
+      </div>
+    </nav>
+  </header>
+
+  <%# Hero Section %>
+  <main class="relative z-10 max-w-7xl mx-auto px-6 py-20">
+    <div class="text-center">
+      <%# Main Headline %>
+      <h1 class="text-6xl md:text-7xl lg:text-8xl font-bold text-gray-900 leading-tight mb-12">
+        All you need to<br>
+        power your<br>
+        creator growth
+      </h1>
+
+      <%# CTA Input and Button %>
+      <div class="max-w-4xl mx-auto">
+        <div class="bg-white/80 backdrop-blur-sm rounded-2xl shadow-lg border border-gray-100 p-2 flex items-center gap-2">
+          <div class="flex items-center gap-2 px-4 text-gray-500">
+            <div class="grid grid-cols-2 gap-0.5">
+              <% 4.times do %>
+                <div class="w-1.5 h-1.5 bg-gray-400 rounded-full"></div>
+              <% end %>
+            </div>
+            <span class="text-sm font-medium">beacons.ai/</span>
+          </div>
+          <input
+            type="text"
+            placeholder="username"
+            class="flex-1 px-4 py-4 text-lg border-0 outline-none bg-transparent placeholder-gray-400"
+            id="username-input"
+          />
+          <button class="px-6 py-4 bg-blue-600 text-white font-semibold rounded-xl hover:bg-blue-700 transition-colors whitespace-nowrap">
+            Claim your username
+          </button>
+        </div>
+      </div>
+
+      <%# Background Visuals (Creator Cards Preview) %>
+      <div class="mt-20 relative">
+        <div class="flex items-center justify-center gap-4 flex-wrap opacity-30">
+          <div class="bg-pink-100 rounded-lg p-4 transform rotate-3">
+            <div class="text-pink-600 font-bold">KANE</div>
+          </div>
+          <div class="bg-purple-100 rounded-lg p-4 transform -rotate-2">
+            <div class="text-purple-600 font-bold">ETH K</div>
+          </div>
+          <div class="bg-blue-100 rounded-lg p-4 transform rotate-1">
+            <div class="text-blue-600 font-bold">CREATOR</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <%# Cookie Consent Banner %>
+  <footer class="fixed bottom-0 left-0 right-0 z-20">
+    <div class="bg-gray-100 border-t border-gray-200">
+      <div class="max-w-7xl mx-auto px-6 py-4">
+        <div class="flex items-center justify-between flex-wrap gap-4">
+          <p class="text-sm text-gray-600">
+            This website uses cookies. To learn more, visit our
+            <a href="#" class="underline hover:text-gray-900">Cookie Notice</a>
+            or
+            <a href="#" class="underline hover:text-gray-900">update your cookie settings</a>.
+          </p>
+          <div class="flex items-center gap-3">
+            <button class="px-4 py-2 bg-blue-600 text-white text-sm font-medium rounded-lg hover:bg-blue-700 transition-colors">
+              Reject cookies
+            </button>
+            <button class="px-4 py-2 bg-blue-600 text-white text-sm font-medium rounded-lg hover:bg-blue-700 transition-colors">
+              Accept all cookies
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </footer>
+</div>

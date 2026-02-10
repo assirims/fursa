@@ -4,9 +4,10 @@
 class OauthUserService
   class << self
     # @param auth [OmniAuth::AuthHash] from request.env["omniauth.auth"]
+    # @param reserved_username [String, nil] optional username from signup step 1
     # @return [User, Symbol] user and :created or :found
     # @raise [ArgumentError] if email missing or invalid
-    def find_or_create_from_oauth(auth)
+    def find_or_create_from_oauth(auth, reserved_username: nil)
       info = auth["info"] || auth[:info] || {}
       email = (info["email"] || info[:email])&.to_s&.strip&.downcase
       raise ArgumentError, "Email is required" if email.blank?
@@ -26,17 +27,21 @@ class OauthUserService
         return [user, :found]
       end
 
-      user = create_oauth_user(auth, provider, uid, email)
+      user = create_oauth_user(auth, provider, uid, email, reserved_username: reserved_username)
       [user, :created]
     end
 
     private
 
-    def create_oauth_user(auth, provider, uid, email)
+    def create_oauth_user(auth, provider, uid, email, reserved_username: nil)
       info = auth["info"] || auth[:info] || {}
       name = (info["name"] || info[:name])&.to_s.presence
-      raw_username = username_from_email(email) || email.split("@").first || "user"
-      username = unique_username(raw_username)
+      username = if reserved_username.present? && UsernameAvailabilityService.available?(reserved_username)
+        UsernameAvailabilityService.normalize(reserved_username)
+      else
+        raw_username = username_from_email(email) || email.split("@").first || "user"
+        unique_username(raw_username)
+      end
 
       User.create!(
         provider: provider,

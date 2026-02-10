@@ -1,6 +1,11 @@
 # frozen_string_literal: true
 
 module ApplicationHelper
+  PROFILE_DOMAIN = "fursa.ai"
+
+  def profile_url_domain
+    PROFILE_DOMAIN
+  end
   # Whether the user has accepted or rejected cookies (banner can be hidden).
   def cookie_consent_given?
     cookies[:cookie_consent].present?

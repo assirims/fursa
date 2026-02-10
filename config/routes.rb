@@ -18,6 +18,8 @@ Rails.application.routes.draw do
   delete "sign_out", to: "sessions#destroy", as: :sign_out
 
   get "sign_up", to: "registrations#new", as: :sign_up
+  post "sign_up/username", to: "registrations#validate_username", as: :validate_signup_username
+  get "sign_up/details", to: "registrations#details", as: :sign_up_details
   post "sign_up", to: "registrations#create"
 
   # Password reset

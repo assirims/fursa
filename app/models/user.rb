@@ -5,15 +5,21 @@ class User < ApplicationRecord
   # OAuth users get a random password they never use.
   has_secure_password validations: false
 
+  USERNAME_FORMAT = /\A[a-zA-Z0-9_]+\z/
+
   # --- Validations ---
   validates :username,
     presence: true,
     uniqueness: true,
     length: { maximum: 50 },
     format: {
-      with: /\A[a-zA-Z0-9_]+\z/,
+      with: USERNAME_FORMAT,
       message: "can only contain letters, numbers, and underscores"
     }
+
+  def self.valid_username_format?(value)
+    value.present? && value.match?(USERNAME_FORMAT)
+  end
 
   validates :email,
     presence: true,
@@ -26,8 +32,9 @@ class User < ApplicationRecord
 
   validates :name, length: { maximum: 100 }, allow_nil: true
 
-  # Normalize email to lowercase before saving for consistent lookups.
+  # Normalize before saving for consistent lookups.
   normalizes :email, with: ->(email) { email.strip.downcase }
+  normalizes :username, with: ->(u) { u.to_s.strip.downcase }
 
   # --- OAuth ---
 

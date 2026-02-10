@@ -10,7 +10,9 @@ class AuthController < ApplicationController
     auth = request.env["omniauth.auth"]
     return redirect_to sign_in_path, alert: "Authentication failed." unless auth
 
-    user, _ = OauthUserService.find_or_create_from_oauth(auth)
+    reserved_username = session[RegistrationsController::SIGNUP_USERNAME_KEY]
+    user, _ = OauthUserService.find_or_create_from_oauth(auth, reserved_username: reserved_username)
+    session.delete(RegistrationsController::SIGNUP_USERNAME_KEY)
     set_jwt_token(user)
     redirect_to root_path, notice: "Signed in with Google successfully!"
   rescue ArgumentError => e

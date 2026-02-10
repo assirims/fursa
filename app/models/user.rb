@@ -2,8 +2,8 @@
 
 class User < ApplicationRecord
   # BCrypt-backed authentication. Requires the `password_digest` column.
-  # Provides: `password=`, `password_confirmation=`, `authenticate`
-  has_secure_password
+  # OAuth users get a random password they never use.
+  has_secure_password validations: false
 
   # --- Validations ---
   validates :username,
@@ -21,8 +21,25 @@ class User < ApplicationRecord
     length: { maximum: 255 },
     format: { with: URI::MailTo::EMAIL_REGEXP }
 
+  validates :password, presence: true, on: :create, if: -> { provider.blank? }
+  validates :password, length: { minimum: 6 }, allow_blank: true
+
   validates :name, length: { maximum: 100 }, allow_nil: true
 
   # Normalize email to lowercase before saving for consistent lookups.
   normalizes :email, with: ->(email) { email.strip.downcase }
+
+  # --- OAuth ---
+
+  scope :oauth, -> { where.not(provider: nil) }
+
+  def oauth_user?
+    provider.present?
+  end
+
+  # --- Password reset ---
+
+  def reset_password_expired?
+    PasswordResetService.reset_expired?(self)
+  end
 end

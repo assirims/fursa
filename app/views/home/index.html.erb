@@ -31,8 +31,12 @@
 
           <%# Action Buttons %>
           <div class="flex items-center gap-4">
-            <%= link_to "Login", sign_in_path, class: "px-5 py-2 text-gray-700 font-medium border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors" %>
-            <%= link_to "Start for free", sign_up_path, class: "px-5 py-2 bg-blue-600 text-white font-medium rounded-lg hover:bg-blue-700 transition-colors" %>
+            <% if signed_in? %>
+              <%= button_to "Logout", sign_out_path, method: :delete, class: "px-5 py-2 text-gray-700 font-medium border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors", form: { data: { turbo: false } } %>
+            <% else %>
+              <%= link_to "Login", sign_in_path, class: "px-5 py-2 text-gray-700 font-medium border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors" %>
+              <%= link_to "Start for free", sign_up_path, class: "px-5 py-2 bg-blue-600 text-white font-medium rounded-lg hover:bg-blue-700 transition-colors" %>
+            <% end %>
           </div>
         </div>
       </div>
@@ -89,27 +93,25 @@
     </div>
   </main>
 
-  <%# Cookie Consent Banner %>
-  <footer class="fixed bottom-0 left-0 right-0 z-20">
-    <div class="bg-gray-100 border-t border-gray-200">
-      <div class="max-w-7xl mx-auto px-6 py-4">
-        <div class="flex items-center justify-between flex-wrap gap-4">
-          <p class="text-sm text-gray-600">
-            This website uses cookies. To learn more, visit our
-            <a href="#" class="underline hover:text-gray-900">Cookie Notice</a>
-            or
-            <a href="#" class="underline hover:text-gray-900">update your cookie settings</a>.
-          </p>
-          <div class="flex items-center gap-3">
-            <button class="px-4 py-2 bg-blue-600 text-white text-sm font-medium rounded-lg hover:bg-blue-700 transition-colors">
-              Reject cookies
-            </button>
-            <button class="px-4 py-2 bg-blue-600 text-white text-sm font-medium rounded-lg hover:bg-blue-700 transition-colors">
-              Accept all cookies
-            </button>
+  <%# Cookie Consent Banner (hidden after user choice) %>
+  <% unless cookie_consent_given? %>
+    <footer class="fixed bottom-0 left-0 right-0 z-20" id="cookie-consent-banner">
+      <div class="bg-gray-100 border-t border-gray-200">
+        <div class="max-w-7xl mx-auto px-6 py-4">
+          <div class="flex items-center justify-between flex-wrap gap-4">
+            <p class="text-sm text-gray-600">
+              This website uses cookies. To learn more, visit our
+              <a href="#" class="underline hover:text-gray-900">Cookie Notice</a>
+              or
+              <a href="#" class="underline hover:text-gray-900">update your cookie settings</a>.
+            </p>
+            <div class="flex items-center gap-3">
+              <%= button_to "Reject cookies", reject_cookies_path, method: :post, class: "px-4 py-2 bg-gray-600 text-white text-sm font-medium rounded-lg hover:bg-gray-700 transition-colors", form: { data: { turbo: false } } %>
+              <%= button_to "Accept all cookies", accept_cookies_path, method: :post, class: "px-4 py-2 bg-blue-600 text-white text-sm font-medium rounded-lg hover:bg-blue-700 transition-colors", form: { data: { turbo: false } } %>
+            </div>
           </div>
         </div>
       </div>
-    </div>
-  </footer>
+    </footer>
+  <% end %>
 </div>

@@ -1,8 +1,6 @@
 # frozen_string_literal: true
 
 class SessionsController < ApplicationController
-  skip_before_action :require_authentication, only: [:new, :create]
-
   def new
     redirect_to root_path, notice: "You are already signed in" if signed_in?
     @user = User.new
